@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>StrangerText Config</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+
+:root {
+  --neon-red: #ff0000;
+  --dark-red: #8b0000;
+  --bg-black: #050505;
+}
+
+body {
+  background-color: var(--bg-black);
+  background-image: radial-gradient(circle at center, #1a0505 0%, var(--bg-black) 100%);
+  color: #e2e2e2;
+  font-family: 'Courier Prime', monospace;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  /* Ingrandito font base */
+  font-size: 18px;
+}
+
+nav {
+  background: rgba(0, 0, 0, 0.9);
+  border-bottom: 2px solid var(--dark-red);
+  padding: 20px 0;
+  margin-bottom: 30px;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+}
+
+nav a {
+  color: var(--neon-red);
+  text-decoration: none;
+  text-transform: uppercase;
+  font-weight: bold;
+  margin: 0 15px;
+  letter-spacing: 2px;
+  /* Ingrandito font link */
+  font-size: 1.1rem;
+  text-shadow: 0 0 8px var(--neon-red);
+}
+
+h2 {
+  color: var(--neon-red);
+  text-transform: uppercase;
+  font-size: 2.2rem;
+  margin: 25px 0 15px 0;
+  text-shadow: 2px 2px 0px #300000;
+}
+
+.container {
+  max-width: 450px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.config-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+/* Nuova classe per elementi incolonnati (usata nel WiFi) */
+.config-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+label {
+  color: #aaa;
+  /* Ingrandito font label */
+  font-size: 1rem;
+  text-transform: uppercase;
+  text-align: left;
+  margin-bottom: 5px;
+}
+
+input,
+textarea,
+select {
+  background: #111;
+  border: 1px solid #444;
+  color: #fff;
+  padding: 10px;
+  font-family: 'Courier Prime', monospace;
+  /* Ingrandito font input */
+  font-size: 18px !important;
+  outline: none;
+  box-sizing: border-box;
+}
+
+select {
+  width: 100%;
+  cursor: pointer;
+}
+
+input:focus {
+  border-color: var(--neon-red);
+  box-shadow: 0 0 8px var(--neon-red);
+}
+
+.input-config {
+  width: 9ch;
+  text-align: center;
+}
+
+.minmax-pair {
+  display: flex;
+  gap: 6px;
+}
+
+.input-full {
+  width: 100%;
+  max-width: 400px;
+  margin-top: 10px;
+}
+
+button {
+  background: var(--dark-red);
+  color: #fff;
+  border: none;
+  padding: 15px 40px;
+  text-transform: uppercase;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  margin: 30px 0;
+  box-shadow: 3px 3px 0px #300000;
+}
+
+button:hover {
+  background: var(--neon-red);
+  box-shadow: 0 0 15px var(--neon-red);
+}
+
+#ashCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Permette di cliccare i pulsanti sotto il canvas */
+  z-index: 1;
+}
+
+/* Assicurati che gli altri elementi siano sopra il canvas */
+nav, .container, h2, button, .form-group {
+  position: relative;
+  z-index: 10;
+}
+
+</style>
+</head>
+
+<body>
+  <canvas id="ashCanvas"></canvas>
+
+  <nav>
+    <a href="/">Write</a>
+    <a href="/config.html">Settings</a>
+    <a href="/wifi.html">WiFi</a>
+  </nav>
+
+  <div class="container">
+    <h2>Writing Delays</h2>
+    <div class="config-row">
+      <label>Write delay<br><small>(min-max ms)</small></label>
+      <span class="minmax-pair">
+        <input id="wmin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="wmax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+    <div class="config-row">
+      <label>Erase delay<br><small>(min-max ms)</small></label>
+      <span class="minmax-pair">
+        <input id="emin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="emax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+    <div class="config-row">
+      <label>Space delay<br><small>(min-max ms)</small></label>
+      <span class="minmax-pair">
+        <input id="smin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="smax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+
+    <h2>Pre Message Blink</h2>
+    <div class="config-row">
+      <label>Blink count<br><small>(min-max)</small></label>
+      <span class="minmax-pair">
+        <input id="bcmin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="bcmax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+    <div class="config-row">
+      <label>Leds per blink<br><small>(min-max)</small></label>
+      <span class="minmax-pair">
+        <input id="bmin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="bmax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+    <div class="config-row">
+      <label>Blink delay<br><small>(min-max ms)</small></label>
+      <span class="minmax-pair">
+        <input id="bdmin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="bdmax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+
+    <button onclick="save()">Save Configuration</button>
+    <p id="saveStatus"></p>
+  </div>
+
+  <script>
+    function load() {
+      fetch('/api/config')
+        .then(r => r.json())
+        .then(j => {
+          document.getElementById('wmin').value = j.wmin;
+          document.getElementById('wmax').value = j.wmax;
+          document.getElementById('smin').value = j.smin;
+          document.getElementById('smax').value = j.smax;
+          document.getElementById('emin').value = j.emin;
+          document.getElementById('emax').value = j.emax;
+          document.getElementById('bcmin').value = j.bcmin;
+          document.getElementById('bcmax').value = j.bcmax;
+          document.getElementById('bmin').value  = j.bmin;
+          document.getElementById('bmax').value  = j.bmax;
+          document.getElementById('bdmin').value = j.bdmin;
+          document.getElementById('bdmax').value = j.bdmax;
+        });
+    }
+
+    function save() {
+      let d =
+        "wmin=" + wmin.value +
+        "&wmax=" + wmax.value +
+        "&smin=" + smin.value +
+        "&smax=" + smax.value +
+        "&emin=" + emin.value +
+        "&emax=" + emax.value +
+        "&bcmin=" + bcmin.value +
+        "&bcmax=" + bcmax.value +
+        "&bmin=" + bmin.value +
+        "&bmax=" + bmax.value +
+        "&bdmin=" + bdmin.value +
+        "&bdmax=" + bdmax.value;
+
+      fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: d
+      }).then(r => r.json()).then(j => {
+        const el = document.getElementById('saveStatus');
+        el.innerText = j.error ? j.error : "Configuration updated";
+        setTimeout(() => { el.innerText = ""; }, 5000);
+      });
+    }
+
+    load();
+  </script>
+
+  <script>
+const canvas = document.getElementById('ashCanvas');
+const ctx = canvas.getContext('2d');
+
+let particles = [];
+const particleCount = 40; // <--- MODIFICA QUI IL NUMERO DI PARTICELLE
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener('resize', resize);
+resize();
+
+class Particle {
+    constructor() {
+        this.init();
+    }
+
+    init() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        // DIMENSIONE: raggio casuale tra 0.5 e 2.5 pixel
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.5; // Leggera deriva orizzontale
+        this.speedY = -(Math.random() * 0.8 + 0.2); // Velocità verso l'alto
+        this.opacity = Math.random() * 0.5 + 0.1;
+        this.wobble = Math.random() * 0.02; // Oscillazione individuale
+        this.wobbleSpeed = Math.random() * 0.05;
+    }
+
+    update() {
+        this.y += this.speedY;
+        this.x += this.speedX + Math.sin(Date.now() * this.wobble) * 0.2;
+
+        // Se esce dallo schermo, ricompare dal basso
+        if (this.y < -10) {
+            this.y = canvas.height + 10;
+            this.x = Math.random() * canvas.width;
+        }
+    }
+
+    draw() {
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+function createParticles() {
+    for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+        p.update();
+        p.draw();
+    });
+    requestAnimationFrame(animate);
+}
+
+createParticles();
+animate();
+
+</script>
+</body>
+
+</html>

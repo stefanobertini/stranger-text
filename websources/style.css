@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+
+:root {
+  --neon-red: #ff0000;
+  --dark-red: #8b0000;
+  --bg-black: #050505;
+}
+
+body {
+  background-color: var(--bg-black);
+  background-image: radial-gradient(circle at center, #1a0505 0%, var(--bg-black) 100%);
+  color: #e2e2e2;
+  font-family: 'Courier Prime', monospace;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  /* Ingrandito font base */
+  font-size: 18px;
+}
+
+nav {
+  background: rgba(0, 0, 0, 0.9);
+  border-bottom: 2px solid var(--dark-red);
+  padding: 20px 0;
+  margin-bottom: 30px;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+}
+
+nav a {
+  color: var(--neon-red);
+  text-decoration: none;
+  text-transform: uppercase;
+  font-weight: bold;
+  margin: 0 15px;
+  letter-spacing: 2px;
+  /* Ingrandito font link */
+  font-size: 1.1rem;
+  text-shadow: 0 0 8px var(--neon-red);
+}
+
+h2 {
+  color: var(--neon-red);
+  text-transform: uppercase;
+  font-size: 2.2rem;
+  margin: 25px 0 15px 0;
+  text-shadow: 2px 2px 0px #300000;
+}
+
+.container {
+  max-width: 450px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.config-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+/* Nuova classe per elementi incolonnati (usata nel WiFi) */
+.config-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+label {
+  color: #aaa;
+  /* Ingrandito font label */
+  font-size: 1rem;
+  text-transform: uppercase;
+  text-align: left;
+  margin-bottom: 5px;
+}
+
+input,
+textarea,
+select {
+  background: #111;
+  border: 1px solid #444;
+  color: #fff;
+  padding: 10px;
+  font-family: 'Courier Prime', monospace;
+  /* Ingrandito font input */
+  font-size: 18px !important;
+  outline: none;
+  box-sizing: border-box;
+}
+
+select {
+  width: 100%;
+  cursor: pointer;
+}
+
+input:focus {
+  border-color: var(--neon-red);
+  box-shadow: 0 0 8px var(--neon-red);
+}
+
+.input-config {
+  width: 9ch;
+  text-align: center;
+}
+
+.minmax-pair {
+  display: flex;
+  gap: 6px;
+}
+
+.input-full {
+  width: 100%;
+  max-width: 400px;
+  margin-top: 10px;
+}
+
+button {
+  background: var(--dark-red);
+  color: #fff;
+  border: none;
+  padding: 15px 40px;
+  text-transform: uppercase;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  margin: 30px 0;
+  box-shadow: 3px 3px 0px #300000;
+}
+
+button:hover {
+  background: var(--neon-red);
+  box-shadow: 0 0 15px var(--neon-red);
+}
+
+#ashCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Permette di cliccare i pulsanti sotto il canvas */
+  z-index: 1;
+}
+
+/* Assicurati che gli altri elementi siano sopra il canvas */
+nav, .container, h2, button, .form-group {
+  position: relative;
+  z-index: 10;
+}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WiFi Setup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="ashCanvas"></canvas>
+
+  <nav>
+    <a href="/">Write</a>
+    <a href="/config.html">Settings</a>
+    <a href="/wifi.html">WiFi</a>
+  </nav>
+
+  <h2>WiFi configuration</h2>
+
+  <div class="container">
+    <div style="text-align: left; margin-bottom: 20px;">
+      <label style="display: block; margin-bottom: 5px;">Available networks:</label>
+      <select id="ssidSelect" onchange="document.getElementById('ssidInput').value = this.value" style="width: 100%;">
+        <option value="">-- select network --</option>
+      </select>
+    </div>
+
+    <div class="config-row">
+      <label>SSID</label>
+      <input id="ssidInput" type="text" style="width: 65%;">
+    </div>
+
+    <div class="config-row">
+      <label>Password</label>
+      <input id="pass" type="password" style="width: 65%;">
+    </div>
+  </div>
+
+  <br>
+  <button id="btnConnect" onclick="connect()">Connect</button>
+  <button id="btnReset" onclick="resetToAP()" style="margin-top: 12px; background: var(--neon-red, #c0392b);">Reset to Access Point</button>
+
+  <p id="result" style="margin-top: 20px; padding: 0 10px; word-wrap: break-word;"></p>
+  <p id="countdown" style="color: var(--neon-red); font-weight: bold; font-size: 1.2rem;"></p>
+
+  <script>
+  window.onload = function() {
+    fetch('/api/wifi/status').then(r => r.json()).then(j => {
+      if(j.ssid) document.getElementById('ssidInput').value = j.ssid;
+    }).catch(e => console.error("Status error"));
+
+    fetch('/api/wifi/scan').then(r => r.json()).then(j => {
+      let sel = document.getElementById('ssidSelect');
+      sel.innerHTML = '<option value="">-- select network --</option>';
+      j.networks.forEach(s => {
+        let o = document.createElement('option');
+        o.value = o.text = s;
+        sel.appendChild(o);
+      });
+    }).catch(e => console.error("Scan error"));
+  };
+
+  async function connect() {
+    const res = document.getElementById("result");
+    const countDisplay = document.getElementById("countdown");
+    const btn = document.getElementById("btnConnect");
+    const ssidVal = document.getElementById("ssidInput").value;
+    const passVal = document.getElementById("pass").value;
+
+    btn.disabled = true;
+    res.innerText = "Connecting...";
+    countDisplay.innerText = "";
+
+    const formData = "ssid=" + encodeURIComponent(ssidVal) + "&pass=" + encodeURIComponent(passVal);
+
+    try {
+      const response = await fetch('/api/wifi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formData
+      });
+
+      // Legge la risposta JSON da Arduino
+      const body = await response.json();
+
+      // Mostra il messaggio ricevuto
+      res.innerText = body.status || body.error || "No response message";
+
+      // Se Arduino risponde con 400 o altri errori, usiamo un countdown più breve (5s)
+      // altrimenti 10s per il successo
+      if(response.ok) {
+        startTimer(10);
+      }
+
+    } catch (err) {
+      // Errore di connessione (es. Arduino non risponde)
+      res.innerText = "Network Error: " + err.message;
+      startTimer(5);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function resetToAP() {
+    if (!confirm("Reset WiFi credentials and switch to Access Point mode?")) return;
+
+    const res = document.getElementById("result");
+    const btn = document.getElementById("btnReset");
+
+    btn.disabled = true;
+    res.innerText = "Resetting...";
+
+    try {
+      const response = await fetch('/api/wifi/reset', { method: 'POST' });
+      const body = await response.json();
+      res.innerText = body.status || body.error || "No response message";
+      if (response.ok) startTimer(10);
+    } catch (err) {
+      res.innerText = "Network Error: " + err.message;
+      startTimer(5);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function startTimer(seconds) {
+    const display = document.getElementById("countdown");
+    let left = seconds;
+
+    const tick = () => {
+      if (left <= 0) {
+        display.innerText = "Reloading...";
+        // Forza il caricamento bypassando la cache per iPhone
+        window.location.replace(window.location.pathname + "?t=" + Date.now());
+        return;
+      }
+      display.innerText = "Refreshing in " + left + "s";
+      left--;
+      setTimeout(tick, 1000);
+    };
+
+    tick();
+  }
+  </script>
+
+  <script src="ash.js"></script>
+
+</body>
+</html>

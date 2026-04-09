@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>StrangerText Config</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <canvas id="ashCanvas"></canvas>
+
+  <nav>
+    <a href="/">Write</a>
+    <a href="/config.html">Settings</a>
+    <a href="/wifi.html">WiFi</a>
+  </nav>
+
+  <div class="container">
+    <h2>Writing Delays</h2>
+    <div class="config-row">
+      <label>Write delay<br><small>(min-max ms)</small></label>
+      <span class="minmax-pair">
+        <input id="wmin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="wmax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+    <div class="config-row">
+      <label>Erase delay<br><small>(min-max ms)</small></label>
+      <span class="minmax-pair">
+        <input id="emin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="emax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+    <div class="config-row">
+      <label>Space delay<br><small>(min-max ms)</small></label>
+      <span class="minmax-pair">
+        <input id="smin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="smax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+
+    <h2>Pre Message Blink</h2>
+    <div class="config-row">
+      <label>Blink count<br><small>(min-max)</small></label>
+      <span class="minmax-pair">
+        <input id="bcmin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="bcmax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+    <div class="config-row">
+      <label>Leds per blink<br><small>(min-max)</small></label>
+      <span class="minmax-pair">
+        <input id="bmin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="bmax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+    <div class="config-row">
+      <label>Blink delay<br><small>(min-max ms)</small></label>
+      <span class="minmax-pair">
+        <input id="bdmin" type="number" min="0" class="input-config" placeholder="min">
+        <input id="bdmax" type="number" min="0" class="input-config" placeholder="max">
+      </span>
+    </div>
+
+    <button onclick="save()">Save Configuration</button>
+    <p id="saveStatus"></p>
+  </div>
+
+  <script>
+    function load() {
+      fetch('/api/config')
+        .then(r => r.json())
+        .then(j => {
+          document.getElementById('wmin').value = j.wmin;
+          document.getElementById('wmax').value = j.wmax;
+          document.getElementById('smin').value = j.smin;
+          document.getElementById('smax').value = j.smax;
+          document.getElementById('emin').value = j.emin;
+          document.getElementById('emax').value = j.emax;
+          document.getElementById('bcmin').value = j.bcmin;
+          document.getElementById('bcmax').value = j.bcmax;
+          document.getElementById('bmin').value  = j.bmin;
+          document.getElementById('bmax').value  = j.bmax;
+          document.getElementById('bdmin').value = j.bdmin;
+          document.getElementById('bdmax').value = j.bdmax;
+        });
+    }
+
+    function save() {
+      let d =
+        "wmin=" + wmin.value +
+        "&wmax=" + wmax.value +
+        "&smin=" + smin.value +
+        "&smax=" + smax.value +
+        "&emin=" + emin.value +
+        "&emax=" + emax.value +
+        "&bcmin=" + bcmin.value +
+        "&bcmax=" + bcmax.value +
+        "&bmin=" + bmin.value +
+        "&bmax=" + bmax.value +
+        "&bdmin=" + bdmin.value +
+        "&bdmax=" + bdmax.value;
+
+      fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: d
+      }).then(r => r.json()).then(j => {
+        const el = document.getElementById('saveStatus');
+        el.innerText = j.error ? j.error : "Configuration updated";
+        setTimeout(() => { el.innerText = ""; }, 5000);
+      });
+    }
+
+    load();
+  </script>
+
+  <script src="ash.js"></script>
+</body>
+
+</html>
